@@ -1,0 +1,257 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+
+\begin{document}
+
+\title{Vaani AI: Design of a Context-Aware Multilingual Assistant for Indian Languages}
+
+\author{
+\IEEEauthorblockN{Suhas N}
+\IEEEauthorblockA{
+\textit{USN: 1MS23IS129}\\
+\textit{Skill Enhancement Course: Generative AI (ISL75)}
+}
+\and
+\IEEEauthorblockN{Thilak M}
+\IEEEauthorblockA{
+\textit{USN: 1MS23IS134}\\
+\textit{Skill Enhancement Course: Generative AI (ISL75)}
+}
+\and
+\IEEEauthorblockN{Sai Soumya}
+\IEEEauthorblockA{
+\textit{USN: 1MS23IS110}\\
+\textit{Skill Enhancement Course: Generative AI (ISL75)}
+}
+}
+
+\maketitle
+
+\begin{abstract}
+Language diversity creates practical barriers for people who want to access conversational artificial intelligence, especially when they alternate between English, an Indian language, and Romanized or code-mixed text. This paper presents Vaani AI, a locally hosted web application that combines a lightweight Flask service with Google's Gemini generative model through its supported API. The prototype provides multilingual chat, turn-level context, language identification, translation, summarization, simplified explanations, and optional speech input. It also includes streaming-oriented adapters for five specified resources: IndicTalk, Samanantar, FLORES-200, IN22-Conv, and IndicVoices. The generative model is neither trained nor fine-tuned by this project; task behavior is guided through prompts, language selection, and a bounded conversation history. Dataset samples are intended for inspection and future evaluation rather than model training. The system was tested through eleven local unit tests covering page routes, request validation, dataset status, and a mocked transcription path. At the time of writing, no samples were cached from any of the five datasets, and no translation, language-detection, summarization, or speech accuracy scores are claimed. This work therefore reports a software prototype and a reproducible evaluation plan, not a benchmarked language model. The design emphasizes low local resource requirements, explicit failure reporting, server-side credential handling, and a clear separation between observed software behavior and future quality evaluation.
+\end{abstract}
+
+\begin{IEEEkeywords}
+multilingual assistant, Indian languages, code-mixing, generative AI, Gemini API, conversational systems, translation evaluation, speech transcription
+\end{IEEEkeywords}
+
+\section{Introduction}
+Conversational AI can make information access easier, but a system that works well only for formal English does not reflect how many people communicate. Indian-language users may use native scripts, transliteration into Latin characters, English technical terms, or several of these forms in one message. They may also expect an assistant to preserve the subject of a conversation while changing languages or task types.
+
+The language-data ecosystem is an important part of this problem. Samanantar provides large-scale English--Indic parallel text, FLORES-200 offers a controlled multilingual translation benchmark, and IN22-Conv targets conversational translation across Indic languages \cite{ramesh2021samanantar, flores200, gala2023indictrans2}. IndicTalk adds multi-turn, persona-oriented and code-mixed conversational examples, while IndicVoices provides speech resources that reflect a broad range of Indian speakers and speaking styles \cite{indictalk, javed2024indicvoices}. These resources support different questions and should not be treated as interchangeable training data.
+
+This paper describes Vaani AI, a local web prototype intended to make multilingual interaction and dataset-oriented evaluation accessible in a student project. It uses a configurable Gemini model through Google's Gen AI SDK, rather than installing or training a large model on the user's computer. A Flask application exposes task endpoints; a browser interface provides chat and language tools; and a dataset manager streams a bounded number of records when the selected repositories and configurations are accessible.
+
+The paper makes three contributions:
+\begin{enumerate}
+  \item It documents an implementable, lightweight architecture that combines language detection, prompt-guided multilingual generation, and bounded conversational context.
+  \item It describes task-specific interaction paths for chat, translation, summarization, explanation, and optional audio transcription, including their current limits.
+  \item It defines a dataset-aware evaluation plan and reports only the tests and cache state actually observed; it does not present unmeasured quality metrics as results.
+\end{enumerate}
+
+\section{Problem Statement and Scope}
+The system addresses a practical interaction problem: given a text or short audio input, provide a response in a user-selected or automatically inferred language, preserve recent conversational turns, and expose common language-support tasks through one interface. The intended scope includes English and twelve Indian language codes used by the application: Kannada, Hindi, Tamil, Telugu, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia, and Assamese.
+
+The prototype does not claim that its detector robustly identifies every Romanized or code-mixed utterance. The underlying \texttt{langdetect} library is a lightweight probabilistic detector; Vaani adds a small set of Indic-script character checks and returns a confidence/status field. Short strings and language mixtures remain intrinsically ambiguous. Similarly, Gemini may generate fluent but incorrect text. Generated output must not be interpreted as a verified translation, medical or legal advice, or a benchmark result.
+
+The project is a local application, not a cloud deployment. However, Gemini generation and Hugging Face dataset access involve external network services. The user's Gemini key is read by the backend from an environment file and is not intentionally sent to browser code.
+
+\section{Literature Survey}
+Research on multilingual language technologies for Indian languages has progressed through parallel text corpora, multilingual translation benchmarks, conversational datasets, and speech resources. These resources address different aspects of language technology and provide complementary foundations for evaluating a multilingual conversational assistant.
+
+Samanantar supports English--Indic translation research through a large collection of parallel sentences \cite{ramesh2021samanantar}. FLORES-200 provides a controlled multilingual benchmark for comparing translation systems across a broad set of languages \cite{flores200,nllb2022}. For conversational settings, IN22-Conv focuses on natural dialogue-oriented translation, while IndicTalk provides multi-turn and code-mixed conversational examples \cite{in22conv,indictalk}. IndicVoices contributes speech data across Indian languages and a range of speaking styles, making it relevant to speech recognition research \cite{javed2024indicvoices}.
+
+The surveyed resources indicate that multilingual assistant evaluation should not rely on translation alone. It should also consider conversational context, code-mixing, language and script variation, and speech input. Vaani AI brings these complementary resources into one lightweight application workflow. The datasets are used as potential evaluation resources; they are not used to train or fine-tune the Gemini model in this project.
+
+\subsection{Indic conversational data}
+\subsection{Indic conversational data}
+IndicTalk is distributed as a multilingual conversational dataset with conversation, persona, script, and code-mixing annotations. Its multi-turn structure is relevant to checking whether an assistant follows dialogue context, while its language and script variation motivates testing beyond monolingual, native-script prompts \cite{indictalk}. In Vaani, IndicTalk is an evaluation candidate; the application does not use it to update Gemini weights.
+
+\subsection{Parallel text and translation benchmarks}
+Samanantar is an English-centric parallel corpus collection for eleven Indic languages. Its associated study reports 49.7 million English--Indic sentence pairs and describes additional mining of parallel sentences from web data \cite{ramesh2021samanantar}. Its scale makes it useful for selecting reference translations, but a small streamed sample is not a substitute for the original corpus or for a representative test split.
+
+FLORES-200 extends multilingual translation evaluation to 200 languages, contributing to broader multilingual coverage efforts such as No Language Left Behind \cite{nllb2022}. The dataset card describes 3,001 sentences drawn from web articles and separates development, development-test, and hidden-test splits \cite{flores200}. This split structure is useful for controlled comparison and for avoiding training/test contamination. Its sentences are not a complete representation of everyday conversation.
+
+IN22-Conv is the conversational subset of the IN22 translation benchmark. The Hugging Face dataset card describes 1,503 sentences across 22 Indic languages and 506 translation directions, with conversational material across multiple domains \cite{in22conv}. Access conditions may require the user to accept repository terms. This resource is particularly relevant to testing casual dialogue and cross-language meaning preservation.
+
+\subsection{Speech data}
+IndicVoices contains natural speech from 22 Indian languages. The initial paper reports 7,348 hours of read, extempore, and conversational audio from 16,237 speakers across 145 districts, with a portion transcribed at publication time \cite{javed2024indicvoices}. Dataset releases may evolve; researchers should cite and record the precise revision used. In this application, IndicVoices is a possible source for later speech evaluation. The prototype does not download the full audio collection and does not claim to have measured automatic speech recognition quality.
+
+\subsection{Why five complementary resources matter}
+The resources cover different evaluation dimensions: conversational coherence (IndicTalk), sentence-level parallel translation (Samanantar), controlled multilingual translation (FLORES-200), conversational translation (IN22-Conv), and speech/transcription diversity (IndicVoices). Combining them can reveal failure modes hidden by a single benchmark. They have different licenses, access requirements, splits, annotation structures, and appropriate metrics; comparisons must respect those differences.
+
+\section{System Architecture}
+Fig.~\ref{fig:architecture} shows the separation between the browser, local server, external generative service, and dataset storage. The browser sends JSON or multipart audio requests to Flask. Task handlers call a language detector, a prompt builder, the Gemini service, or the dataset manager as needed. Conversation turns are held in process memory, keyed by a Flask session identifier. Dataset rows and status metadata, when successfully acquired, are saved as local JSON files.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=8mm and 12mm,
+  block/.style={draw=gray!45, rounded corners=2mm, fill=blue!3, align=center, minimum height=11mm, text width=32mm, font=\small},
+  external/.style={draw=violet!45, rounded corners=2mm, fill=violet!5, align=center, minimum height=12mm, text width=34mm, font=\small},
+  store/.style={draw=teal!45, rounded corners=2mm, fill=teal!5, align=center, minimum height=12mm, text width=34mm, font=\small},
+  link/.style={-{Stealth[length=2mm]}, thick, draw=gray!65}
+]
+\node[block] (ui) {Browser UI\\HTML, CSS, JavaScript};
+\node[block, right=of ui] (api) {Local Flask API\\validation and routing};
+\node[block, above right=of api] (detect) {Language detector\\script hints + langdetect};
+\node[block, below right=of api] (tasks) {Task prompts\\chat, translate, summarize, explain};
+\node[external, right=of tasks] (gemini) {Gemini API\\text generation and audio transcription};
+\node[store, below=of tasks] (memory) {Conversation store\\session-scoped, bounded in-memory turns};
+\node[store, above=of tasks] (datasets) {Dataset manager\\streamed samples + JSON metadata};
+\node[block, right=of datasets] (hub) {Hugging Face Hub\\five specified resources};
+\draw[link] (ui) -- node[above,font=\scriptsize]{HTTP} (api);
+\draw[link] (api) -- (detect);
+\draw[link] (api) -- (tasks);
+\draw[link] (tasks) -- (gemini);
+\draw[link] (api) -- (memory);
+\draw[link] (api) -- (datasets);
+\draw[link] (datasets) -- (hub);
+\draw[link] (gemini.south) |- (api.south);
+\end{tikzpicture}
+\caption{Vaani AI prototype architecture. Gemini and Hugging Face are external services; Flask, the UI, and cached samples run locally.}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{Presentation and API layer}
+The interface is implemented with server-rendered HTML templates, CSS, and JavaScript. The Flask application serves the landing page and separate translation, summarization, explanation, dataset, and settings views. JSON endpoints handle chat and text tasks; the transcription endpoint accepts a bounded multipart audio upload. Input validation returns explicit client or service errors rather than successful-looking placeholder answers.
+
+\subsection{Conversation context}
+The conversation store retains up to 24 role/content messages per session in process memory. Before a chat call, prior turns are converted into Gemini content roles and the current message is appended. The user and assistant turns are added after a successful response. This design is intentionally small and does not require a database. State is not durable: a server restart clears it, and the in-memory store is not a multi-process session database.
+
+\subsection{Dataset storage}
+The dataset manager creates \texttt{data/samples} and \texttt{data/downloaded}. A successful adapter can serialize at most the configured sample limit (default 25 in the current configuration) and write a status record. The adapters use the Hugging Face Datasets streaming interface to avoid materializing entire corpora \cite{hfdocs}. Dataset availability, gated access, configuration names, and schema differences can prevent a download. The dashboard therefore reports locally cached counts and status, not the corpus-wide dataset size or a model score.
+
+\section{Generative Model and Task Method}
+\subsection{Model selection and role}
+At the time of implementation, the configured model identifier is \texttt{gemini-3-flash-preview}. Google's model documentation lists text, image, video, audio, and PDF inputs for this preview model, with text output \cite{gemini3flash}. Vaani uses text generation for chat and text-processing tasks and submits audio as a multimodal input for transcription. Actual model access, service capacity, quotas, output quality, and supported capabilities are controlled by Google and can change.
+
+The project does not inspect the foundation model's weights, tokenizer, training corpus, or internal architecture. It also does not fine-tune the model. Accordingly, the model is treated as a remote, API-accessed generative component rather than as an experimentally characterized neural architecture. No claim is made about proprietary internal layers or training procedures.
+
+\subsection{Language identification and response control}
+For an input string $x$, the detector returns a language code, display label, confidence, and status:
+\begin{equation}
+  D(x) = (\hat{\ell}, c, s),
+\end{equation}
+where $\hat{\ell}$ is the best available language code, $c$ is the detector confidence, and $s$ indicates whether the result is sufficiently certain under the prototype's heuristic. Recognized script characters can trigger an immediate language hint; otherwise, the seeded \texttt{langdetect} library is used \cite{langdetect}. The detector is a routing hint and not an independent proof of language identity.
+
+The chat handler combines a multilingual instruction, a response-language instruction, a code-mixing/Romanization instruction, the stored turns, and the current user text. The model generates the response; on success, the pair of user and assistant turns is appended to the in-memory store. A user can select a response language or use automatic detection. The prompt is not a hard constraint and may fail to preserve language or script consistently.
+
+\subsection{Text task prompts}
+Translation requests specify source and target languages and ask the model to preserve meaning, tone, names, and numbers while returning only the translated text. Summarization requests select short or detailed output and a destination language. Explanation requests select beginner-friendly, simple-language, step-by-step, or detailed style. These prompt templates make the interface task-oriented, but do not constitute task-specific model training.
+
+\subsection{Speech path}
+The browser first attempts its native Speech Recognition interface, part of the Web Speech API \cite{webspeech}. When the browser reports a network or speech-service error, the microphone flow falls back to browser microphone capture with MediaRecorder and posts a short recording to the local Flask endpoint. The server validates the media type and upload size, then asks Gemini to transcribe the audio. The current client stops a recording after 30 seconds; the server limits audio bytes to 8 MiB. Speech synthesis remains browser-native. Audio is not stored as a persistent user recording by the application.
+
+\section{Implementation and Security}
+The backend uses Python, Flask, the official \texttt{google-genai} Python SDK \cite{googlegenaisdk}, and \texttt{python-dotenv}. Hugging Face Datasets provides the dataset streaming interface. The front end uses browser-native APIs alongside lightweight JavaScript libraries. The application is designed to run on Windows in a Python virtual environment without Docker or a local large language model.
+
+The Gemini API key is read from the server-side \texttt{.env} file. The key must not be committed to source control or included in browser assets. The application exposes a masked status rather than the complete credential. Audio uploads are size-limited, and unsupported media types are rejected. Dataset samples and metadata are local files, so researchers must still follow each source dataset's license, access rules, and data-handling conditions.
+
+The prototype is single-user oriented. Its in-memory state, development Flask server, and limited request controls are not suitable as-is for a public multi-user production service. Production use would require a hardened server, rate limiting, CSRF protections, durable session management, dependency pinning, and an explicit privacy and retention policy.
+
+\section{Evaluation Methodology}
+\subsection{Current implementation checks}
+The local Python unit suite contains eleven tests at the time of writing. They cover rendered pages, required-field validation, dataset-card count, transcription upload validation, WAV silence rejection, and the transcription route with a mocked Gemini response. These checks test application behavior; they do not establish that the assistant is accurate, fair, or robust across languages. A live text smoke test has also returned a successful Gemini response, but one request is not a quality evaluation.
+
+\subsection{Dataset state and benchmark status}
+At paper preparation time, the local dataset manager reported zero cached samples for IndicTalk, Samanantar, FLORES-200, IN22-Conv, and IndicVoices. Therefore, no dataset-based score is reported. The application can display download state and sample counts, while the current evaluation route reports an infrastructure check and deliberately leaves accuracy unset. The dashboard's pending evaluations must not be interpreted as measured model performance.
+
+\subsection{Recommended controlled evaluation}
+Future evaluation should record dataset revision, configuration, split, language direction, sample count, model identifier, prompt version, decoding settings, API date, and failure count. Test examples should be held out from prompt development. Results should be reported per language and direction, not only as a pooled average, because macro-averaging is important when examples are unbalanced.
+
+For language identification, report per-language precision, recall, F1, macro-F1, and a confusion matrix; distinguish native-script, Romanized, short, and code-mixed subsets. For translation, report sacreBLEU and chrF against valid reference translations, supplemented by blinded bilingual human judgments of adequacy and fluency. For conversational translation, retain conversation boundaries and compare turn-level meaning as well as sentence overlap. For speech, report word error rate (WER) and character error rate (CER) on transcribed audio, stratified by language and recording condition. For summarization and simplification, use factuality and human comprehensibility assessments in addition to lexical metrics.
+
+The standard WER is:
+\begin{equation}
+  \mathrm{WER} = \frac{S + D + I}{N},
+\end{equation}
+where $S$, $D$, and $I$ denote substitutions, deletions, and insertions relative to a reference containing $N$ words. A benchmark report should include confidence intervals, sample counts, prompt/model versions, and a clear treatment of API failures. No such measurements are available in the current prototype.
+
+\section{Results}
+Table~\ref{tab:observed} separates verified software checks from unavailable language-quality results. The dataset count is a local cache observation, not the number of records in the source corpora.
+
+\begin{table}[t]
+\caption{Observed prototype validation at paper preparation}
+\label{tab:observed}
+\centering
+\begin{tabular}{p{0.43\columnwidth}p{0.43\columnwidth}}
+\toprule
+\textbf{Check} & \textbf{Observed result}\\
+\midrule
+Local unit tests & 11 passed\\
+Rendered application pages & 6 routes tested\\
+Dataset adapters represented & 5 resources\\
+Cached dataset samples & 0 for each resource\\
+Translation / detection benchmark scores & Not measured\\
+Speech WER / CER & Not measured\\
+Live audio transcription quality & Not measured\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These results support the claim that the prototype's main pages and selected request paths are operational under local tests. They do not support a claim that the system performs better than another model or achieves a particular multilingual accuracy.
+
+\section{Limitations and Ethical Considerations}
+First, language identification for short, Romanized, or mixed-language inputs remains uncertain. Script heuristics cover only selected characters and can be biased by names or embedded terms. Second, prompting does not guarantee faithful translation, correct facts, safe advice, or stable response language. Third, Gemini is an external service: user text and audio sent for inference leave the local machine and are subject to the provider's current terms and data practices. Users should avoid submitting sensitive personal information.
+
+Fourth, dataset integration is access- and schema-dependent. Some repositories require acceptance of terms or authentication; a successful adapter invocation and a saved sample count must be recorded before claiming use. The current cache contained no samples, so this paper's benchmark discussion is a proposed methodology rather than a completed evaluation. Fifth, the dataset sources contain different domains and annotation formats. A simple aggregate score across them would be methodologically invalid without a documented mapping and sampling protocol.
+
+Finally, audio transcription can fail because of microphone permission, browser support, network availability, model service capacity, or acoustic conditions. The fallback route and unit tests do not replace a real user study with varied microphones, accents, and noise conditions.
+
+\section{Conclusion and Future Work}
+This paper presented Vaani AI as a lightweight, local-first interface around a configurable Gemini API, with multilingual chat, prompt-guided language tasks, bounded conversation context, optional browser audio capture, and adapters for five specified datasets. Its principal contribution is a transparent integration design and evaluation plan suited to a student prototype. The observed tests establish basic software-path behavior only; zero cached dataset records and absent benchmark measurements preclude language-quality conclusions.
+
+The next steps are to validate each dataset adapter against its official repository configuration, download and version a small, license-compliant sample, implement reproducible per-language metrics, and conduct bilingual human review. Further work should improve Romanized and code-mixed language identification, persist sessions safely if needed, test speech under controlled acoustic conditions, and document privacy and latency trade-offs. Model and dataset versions should be frozen for any comparative study.
+
+\section*{Acknowledgment}
+The authors thank the maintainers of the cited open multilingual datasets and the Google Gen AI SDK documentation. Dataset use must comply with the applicable license and access conditions.
+
+\begin{thebibliography}{00}
+
+\bibitem{ramesh2021samanantar}
+G. Ramesh \emph{et al.}, ``Samanantar: The largest publicly available parallel corpora collection for 11 Indic languages,'' arXiv:2104.05596, 2021. [Online]. Available: \url{https://arxiv.org/abs/2104.05596}
+
+\bibitem{flores200}
+Meta, ``FLORES-200 dataset card,'' Hugging Face Datasets. [Online]. Available: \url{https://huggingface.co/datasets/facebook/flores}. Accessed: Nov. 27, 2026.
+
+\bibitem{gala2023indictrans2}
+J. Gala \emph{et al.}, ``IndicTrans2: Towards high-quality and accessible machine translation models for all 22 scheduled Indian languages,'' arXiv:2305.16307, 2023. [Online]. Available: \url{https://arxiv.org/abs/2305.16307}
+
+\bibitem{indictalk}
+LingoIITGN, ``IndicTalk: Multilingual conversational dataset,'' Hugging Face Datasets. [Online]. Available: \url{https://huggingface.co/datasets/LingoIITGN/IndicTalk}. Accessed: Nov. 27, 2026.
+
+\bibitem{javed2024indicvoices}
+T. Javed \emph{et al.}, ``IndicVoices: Towards building an inclusive multilingual speech dataset for Indian languages,'' arXiv:2403.01926, 2024. [Online]. Available: \url{https://arxiv.org/abs/2403.01926}
+
+\bibitem{nllb2022}
+NLLB Team \emph{et al.}, ``No language left behind: Scaling human-centered machine translation,'' arXiv:2207.04672, 2022. [Online]. Available: \url{https://arxiv.org/abs/2207.04672}
+
+\bibitem{in22conv}
+AI4Bharat, ``IN22-Conv dataset card,'' Hugging Face Datasets. [Online]. Available: \url{https://huggingface.co/datasets/ai4bharat/IN22-Conv}. Accessed: Nov. 27, 2026.
+
+\bibitem{hfdocs}
+Hugging Face, ``Load,'' Datasets documentation. [Online]. Available: \url{https://huggingface.co/docs/datasets/loading}. Accessed: Nov. 27, 2026.
+
+\bibitem{gemini3flash}
+Google, ``Gemini 3 Flash preview,'' Gemini API documentation. [Online]. Available: \url{https://ai.google.dev/gemini-api/docs/models/gemini-3-flash-preview}. Accessed: Nov. 27, 2026.
+
+\bibitem{langdetect}
+M. Nakatani, ``langdetect: Language detection library ported from Google's language-detection,'' GitHub repository. [Online]. Available: \url{https://github.com/Mimino666/langdetect}. Accessed: Nov. 27, 2026.
+
+\bibitem{webspeech}
+MDN Web Docs, ``Web Speech API,'' Mozilla. [Online]. Available: \url{https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API}. Accessed: Nov. 27, 2026.
+
+\bibitem{googlegenaisdk}
+Google, ``Google Gen AI Python SDK,'' GitHub repository. [Online]. Available: \url{https://github.com/googleapis/python-genai}. Accessed: Nov. 27, 2026.
+
+\end{thebibliography}
+
+\end{document}

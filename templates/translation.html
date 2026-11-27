@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Translation - Vaani AI{% endblock %}
+{% block content %}
+<section class="page-shell">
+  <header class="page-header"><div><p class="section-kicker">Language bridge</p><h1>Translation</h1></div></header>
+  <div class="translator-card">
+    <div class="language-bar">
+      <select id="sourceLanguage"><option value="auto">Auto detect</option><option value="en">English</option><option value="kn">Kannada</option><option value="hi">Hindi</option><option value="ta">Tamil</option><option value="te">Telugu</option><option value="ml">Malayalam</option><option value="bn">Bengali</option><option value="mr">Marathi</option><option value="gu">Gujarati</option><option value="pa">Punjabi</option></select>
+      <button class="icon-button" id="swapLanguages" title="Swap"><i data-lucide="arrow-left-right"></i></button>
+      <select id="targetLanguage"><option value="hi">Hindi</option><option value="en">English</option><option value="kn">Kannada</option><option value="ta">Tamil</option><option value="te">Telugu</option><option value="ml">Malayalam</option><option value="bn">Bengali</option><option value="mr">Marathi</option><option value="gu">Gujarati</option><option value="pa">Punjabi</option></select>
+    </div>
+    <div class="split-grid">
+      <article class="text-panel"><div class="panel-head"><span>Original</span><button id="clearTranslation"><i data-lucide="x"></i></button></div><textarea id="sourceText" placeholder="Enter text to translate..."></textarea></article>
+      <article class="text-panel result-panel"><div class="panel-head"><span>Translation</span><button id="copyTranslation"><i data-lucide="copy"></i></button></div><textarea id="translatedText" readonly placeholder="Translation appears here..."></textarea></article>
+    </div>
+    <div class="page-actions"><button class="primary-cta" id="translateButton"><i data-lucide="languages"></i> Translate</button></div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/translation.js') }}"></script>{% endblock %}

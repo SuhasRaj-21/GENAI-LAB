@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Settings - Vaani AI{% endblock %}
+{% block content %}
+<section class="page-shell">
+  <header class="page-header"><div><p class="section-kicker">Preferences</p><h1>Settings</h1></div></header>
+  <div class="settings-grid">
+    <article class="settings-card"><div class="settings-icon"><i data-lucide="palette"></i></div><div><h3>Appearance</h3><p>Choose between dark and light interfaces.</p></div><button class="secondary-button" id="settingsTheme">Switch theme</button></article>
+    <article class="settings-card"><div class="settings-icon"><i data-lucide="languages"></i></div><div><h3>Default language</h3><p>Use automatic detection or select a preferred response language.</p></div><select id="defaultLanguage"><option value="auto">Auto detect</option><option value="en">English</option><option value="hi">Hindi</option><option value="kn">Kannada</option><option value="ta">Tamil</option></select></article>
+    <article class="settings-card"><div class="settings-icon"><i data-lucide="key-round"></i></div><div><h3>Gemini API</h3><p id="apiStatus">Checking configuration...</p></div><span class="status-pill" id="apiPill">Checking</span></article>
+    <article class="settings-card"><div class="settings-icon"><i data-lucide="bot"></i></div><div><h3>Model</h3><p id="modelStatus">Loading model configuration...</p></div></article>
+    <article class="settings-card"><div class="settings-icon"><i data-lucide="mic"></i></div><div><h3>Voice</h3><p>Browser speech recognition with Gemini transcription fallback; speech synthesis uses your browser.</p></div><span class="status-pill">Browser + Gemini</span></article>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script>
+document.getElementById("settingsTheme").onclick=()=>document.getElementById("themeToggle").click();
+fetch("/api/status").then(r=>r.json()).then(s=>{document.getElementById("apiStatus").textContent=s.api_key;document.getElementById("apiPill").textContent=s.gemini_configured?"Configured":"Not configured";document.getElementById("apiPill").className="status-pill "+(s.gemini_configured?"success":"warning");document.getElementById("modelStatus").textContent=s.model});
+</script>{% endblock %}

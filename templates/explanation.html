@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Simplify - Vaani AI{% endblock %}
+{% block content %}
+<section class="page-shell">
+  <header class="page-header"><div><p class="section-kicker">Make it understandable</p><h1>Simplified Explanation</h1></div></header>
+  <div class="workspace-card">
+    <textarea class="large-textarea" id="explanationInput" placeholder="Enter a complex paragraph or technical concept..."></textarea>
+    <div class="control-row">
+      <select id="explanationStyle"><option value="simple">Simple language</option><option value="beginner">Beginner-friendly</option><option value="steps">Step-by-step</option><option value="detailed">Detailed explanation</option></select>
+      <select id="explanationLanguage"><option>English</option><option>Hindi</option><option>Kannada</option><option>Tamil</option><option>Telugu</option><option>Malayalam</option><option>Bengali</option><option>Marathi</option></select>
+      <button class="primary-cta" id="explainButton"><i data-lucide="lightbulb"></i> Generate explanation</button>
+    </div>
+  </div>
+  <article class="result-card" id="explanationResult"><div class="panel-head"><span>Explanation</span><button id="copyExplanation"><i data-lucide="copy"></i></button></div><div class="result-body">Your explanation will appear here.</div></article>
+</section>
+{% endblock %}
+{% block scripts %}<script>
+document.getElementById("explainButton").onclick=async()=>{const text=document.getElementById("explanationInput").value.trim();if(!text)return toast("Enter a concept or paragraph");setLoading("explainButton",true);const r=await api("/api/explain",{text,style:document.getElementById("explanationStyle").value,language:document.getElementById("explanationLanguage").value});setLoading("explainButton",false);document.querySelector("#explanationResult .result-body").textContent=r.result||r.error||"Unable to explain";};
+document.getElementById("copyExplanation").onclick=()=>copyText(document.querySelector("#explanationResult .result-body").textContent);
+</script>{% endblock %}

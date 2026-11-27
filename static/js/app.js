@@ -1,0 +1,5 @@
+async function api(url,body){try{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Request failed");return data}catch(e){toast(e.message);return{error:e.message}}}
+function toast(message){const el=document.getElementById("toast");if(!el)return;el.textContent=message;el.classList.add("show");clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>el.classList.remove("show"),2600);}
+async function copyText(text){try{await navigator.clipboard.writeText(text);toast("Copied to clipboard")}catch(e){toast("Copy unavailable")}}
+function setLoading(id,on){const el=document.getElementById(id);if(!el)return;el.disabled=on;if(on){el.dataset.original=el.innerHTML;el.innerHTML='<span class="spinner-border spinner-border-sm"></span> Working...'}else el.innerHTML=el.dataset.original||el.innerHTML}
+function escapeHtml(value){const div=document.createElement("div");div.textContent=value;return div.innerHTML}

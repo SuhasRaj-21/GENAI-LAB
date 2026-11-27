@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Dataset Dashboard - Vaani AI{% endblock %}
+{% block content %}
+<section class="page-shell dashboard-page">
+  <header class="page-header"><div><p class="section-kicker">Data & evaluation</p><h1>Dataset Dashboard</h1></div><button class="secondary-button" id="refreshDatasets"><i data-lucide="refresh-cw"></i> Refresh</button></header>
+  <div class="metric-grid" id="datasetMetrics"></div>
+  <div class="dataset-grid" id="datasetGrid"></div>
+  <div class="chart-grid">
+    <article class="chart-card"><div class="chart-heading"><div><span>Sample distribution</span><small>Locally loaded records</small></div></div><canvas id="distributionChart"></canvas></article>
+    <article class="chart-card"><div class="chart-heading"><div><span>Evaluation status</span><small>Measured results only</small></div></div><canvas id="evaluationChart"></canvas></article>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script><script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

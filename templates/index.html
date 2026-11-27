@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Vaani AI - AI in every language{% endblock %}
+{% block body_class %}landing-page{% endblock %}
+{% block content %}
+<div class="home-page" id="homePage">
+  <header class="home-nav">
+    <a class="home-brand" href="/" aria-label="Vaani AI home">
+      <span class="home-brand-mark">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 12h7l7 24 7-24h7L28 40h-8L10 12Z" fill="currentColor"/><circle cx="24" cy="10" r="3" fill="#58c5ca"/></svg>
+      </span>
+      <span><strong>Vaani</strong><small>AI</small></span>
+    </a>
+    <nav class="home-nav-links" aria-label="Main navigation">
+      <a href="#features">Features</a>
+      <a href="#languages">Languages</a>
+      <a href="#how-it-works">How it works</a>
+    </nav>
+    <button class="home-nav-cta" data-start-chat>Open assistant <i data-lucide="arrow-up-right"></i></button>
+  </header>
+
+  <main>
+    <section class="home-hero" id="landing">
+      <div class="home-hero-copy fade-in">
+        <div class="eyebrow"><span class="pulse-dot"></span> A more inclusive way to use AI</div>
+        <h1>Big ideas.<br><span>Every language.</span></h1>
+        <p>Meet your multilingual AI companion. Ask questions, translate, and make complex ideas simple—in the language that feels like yours.</p>
+        <div class="home-hero-actions">
+          <button class="primary-cta" id="startChat">Start a conversation <i data-lucide="arrow-right"></i></button>
+          <a class="home-text-link" href="#features">Explore what you can do <i data-lucide="arrow-down"></i></a>
+        </div>
+        <div class="home-trust-note"><span class="trust-avatars"><i>ವ</i><i>हि</i><i>அ</i></span><span>Made for the many ways India speaks</span></div>
+      </div>
+      <div class="home-hero-art" aria-label="Illustration of one assistant connecting many languages">
+        <div class="hero-art-glow"></div><div class="hero-art-ring ring-a"></div><div class="hero-art-ring ring-b"></div>
+        <div class="hero-art-center"><span class="hero-art-spark"><i data-lucide="sparkles"></i></span><strong>வணக்கம்</strong><small>Namaste · Hello · ನಮಸ್ಕಾರ</small><div class="hero-art-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <span class="language-float float-hindi">नमस्ते</span><span class="language-float float-tamil">வணக்கம்</span>
+        <span class="language-float float-kannada">ನಮಸ್ಕಾರ</span><span class="language-float float-bengali">হ্যালো</span>
+        <span class="language-float float-telugu">నమస్కారం</span><span class="language-float float-english">Hello!</span>
+        <div class="hero-art-caption"><span class="pulse-dot"></span> One AI, many voices</div>
+      </div>
+      <div class="hero-scroll-hint"><span></span> Scroll to explore</div>
+    </section>
+
+    <section class="home-language-strip" id="languages">
+      <p>Speak naturally in your language</p>
+      <div class="language-row">
+        <span>English</span><span>ಕನ್ನಡ</span><span>हिन्दी</span><span>தமிழ்</span><span>తెలుగు</span><span>മലയാളം</span><span>বাংলা</span><span>मराठी</span><span>ગુજરાતી</span><span>ਪੰਜਾਬੀ</span>
+      </div>
+    </section>
+
+    <section class="home-features home-section" id="features">
+      <div class="home-section-heading"><span class="section-kicker">One assistant, more possibilities</span><h2>AI that meets you<br><span>where you are.</span></h2><p>From a quick translation to a curious conversation, get helpful answers without switching how you speak.</p></div>
+      <div class="home-feature-grid">
+        <article class="home-feature-card feature-large"><div class="feature-card-top"><span class="feature-icon"><i data-lucide="messages-square"></i></span><span class="feature-index">01</span></div><h3>Conversations that flow</h3><p>Ask naturally, switch languages mid-conversation, and get answers that keep the context in mind.</p><div class="feature-chat-preview"><span class="preview-dot"></span><span>Explain it simply, please…</span><i data-lucide="arrow-up"></i></div></article>
+        <article class="home-feature-card"><div class="feature-card-top"><span class="feature-icon mint"><i data-lucide="languages"></i></span><span class="feature-index">02</span></div><h3>Meaningful translation</h3><p>Translate ideas between English and Indian languages while keeping the meaning and tone.</p><div class="feature-language-pair"><b>नमस्ते</b><i data-lucide="arrow-right"></i><b>Hello</b></div></article>
+        <article class="home-feature-card"><div class="feature-card-top"><span class="feature-icon peach"><i data-lucide="notebook-tabs"></i></span><span class="feature-index">03</span></div><h3>Clear, useful summaries</h3><p>Turn lengthy reading into a short summary—or keep the important details with a deeper one.</p><div class="feature-lines"><i></i><i></i><i></i></div></article>
+        <article class="home-feature-card"><div class="feature-card-top"><span class="feature-icon lilac"><i data-lucide="lightbulb"></i></span><span class="feature-index">04</span></div><h3>Complex made simple</h3><p>Get beginner-friendly, step-by-step explanations in the language you choose.</p><div class="feature-steps"><b>01</b><span></span><b>02</b><span></span><b>03</b></div></article>
+      </div>
+    </section>
+
+    <section class="home-how home-section" id="how-it-works">
+      <div class="how-visual"><div class="how-note note-one"><i data-lucide="message-circle"></i><span>Ask your way</span></div><div class="how-note note-two"><i data-lucide="languages"></i><span>Choose a language</span></div><div class="how-note note-three"><i data-lucide="sparkles"></i><span>Get a helpful answer</span></div><div class="how-orbit"></div><div class="how-center"><i data-lucide="audio-lines"></i></div></div>
+      <div class="how-copy"><span class="section-kicker">Simple by design</span><h2>From your words<br>to a useful answer.</h2><p>Type or speak naturally. Vaani can detect your language, follow the conversation, and help you explore ideas without a complicated setup.</p><ul><li><i data-lucide="check"></i> Start in the language you’re comfortable with</li><li><i data-lucide="check"></i> Switch languages whenever you like</li><li><i data-lucide="check"></i> Translate, summarize, or ask a follow-up</li></ul><button class="primary-cta" data-start-chat>Try the assistant <i data-lucide="arrow-right"></i></button></div>
+    </section>
+
+    <section class="home-final-cta"><div class="final-cta-shape"></div><span class="section-kicker">Your language belongs here</span><h2>Let’s make your next<br>question a conversation.</h2><p>Curiosity doesn’t need a translation. Start exploring with Vaani AI.</p><button class="primary-cta" data-start-chat>Start chatting <i data-lucide="arrow-right"></i></button></section>
+  </main>
+  <footer class="home-footer"><a class="home-brand" href="#"><span class="home-brand-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 12h7l7 24 7-24h7L28 40h-8L10 12Z" fill="currentColor"/></svg></span><span><strong>Vaani</strong><small>AI</small></span></a><span>Thoughtful AI, in the language that feels like home.</span><a href="#landing">Back to top ↑</a></footer>
+</div>
+
+<section class="app-shell" id="chatApp" aria-label="Vaani AI conversation">
+  <header class="chat-header">
+    <div><p class="section-kicker">Conversation</p><h2>AI Chat</h2></div>
+    <div class="header-actions">
+      <select id="chatLanguage" aria-label="Response language">
+        <option value="auto">Auto detect</option><option value="en">English</option><option value="kn">Kannada</option>
+        <option value="hi">Hindi</option><option value="ta">Tamil</option><option value="te">Telugu</option>
+        <option value="ml">Malayalam</option><option value="bn">Bengali</option><option value="mr">Marathi</option>
+        <option value="gu">Gujarati</option><option value="pa">Punjabi</option><option value="or">Odia</option><option value="as">Assamese</option>
+      </select>
+      <button class="icon-button" id="clearChat" title="Clear chat"><i data-lucide="trash-2"></i></button>
+    </div>
+  </header>
+  <div class="chat-body" id="chatMessages">
+    <div class="empty-chat">
+      <div class="assistant-avatar"><i data-lucide="sparkles"></i></div>
+      <h3>How can I help you today?</h3>
+      <p>Ask in English or any supported Indian language.</p>
+      <div class="suggestion-grid">
+        <button data-prompt="Explain artificial intelligence in Kannada"><i data-lucide="brain-circuit"></i><span>Explain AI in Kannada</span></button>
+        <button data-prompt="Translate this paragraph into Hindi: The future belongs to people who can learn and adapt."><i data-lucide="languages"></i><span>Translate into Hindi</span></button>
+        <button data-prompt="Summarize the importance of renewable energy in simple Tamil"><i data-lucide="leaf"></i><span>Summarize in Tamil</span></button>
+        <button data-prompt="Explain machine learning in simple English"><i data-lucide="graduation-cap"></i><span>Explain machine learning</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="chat-composer">
+    <div class="composer-box">
+      <textarea id="chatInput" rows="1" placeholder="Ask anything in your language..."></textarea>
+      <div class="composer-actions">
+        <button class="icon-button" id="micButton" title="Voice input"><i data-lucide="mic"></i></button>
+        <button class="icon-button" id="clearInput" title="Clear input"><i data-lucide="x"></i></button>
+        <button class="send-button" id="sendChat" title="Send"><i data-lucide="arrow-up"></i></button>
+      </div>
+    </div>
+    <p class="detection-line" id="detectionLine">Language detection will appear here</p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/chat.js') }}"></script><script src="{{ url_for('static', filename='js/voice.js') }}"></script>{% endblock %}

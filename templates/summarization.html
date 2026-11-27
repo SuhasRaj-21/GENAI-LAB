@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Summarization - Vaani AI{% endblock %}
+{% block content %}
+<section class="page-shell">
+  <header class="page-header"><div><p class="section-kicker">Distill knowledge</p><h1>Text Summarization</h1></div></header>
+  <div class="workspace-card">
+    <textarea class="large-textarea" id="summaryInput" placeholder="Paste an article, report, lecture, or lengthy paragraph..."></textarea>
+    <div class="control-row">
+      <div class="segmented" id="summaryDetail"><button class="active" data-value="short">Short</button><button data-value="detailed">Detailed</button></div>
+      <select id="summaryLanguage"><option>English</option><option>Hindi</option><option>Kannada</option><option>Tamil</option><option>Telugu</option><option>Malayalam</option><option>Bengali</option><option>Marathi</option></select>
+      <button class="primary-cta" id="summarizeButton"><i data-lucide="sparkles"></i> Generate summary</button>
+    </div>
+  </div>
+  <article class="result-card" id="summaryResult"><div class="panel-head"><span>Summary</span><button id="copySummary"><i data-lucide="copy"></i></button></div><div class="result-body">Your summary will appear here.</div></article>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/app.js') }}"></script><script>
+document.querySelectorAll("#summaryDetail button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#summaryDetail button").forEach(x=>x.classList.remove("active"));b.classList.add("active")});
+document.getElementById("summarizeButton").onclick=async()=>{const text=document.getElementById("summaryInput").value.trim();if(!text)return toast("Enter text to summarize");setLoading("summarizeButton",true);const r=await api("/api/summarize",{text,detail:document.querySelector("#summaryDetail .active").dataset.value,language:document.getElementById("summaryLanguage").value});setLoading("summarizeButton",false);document.querySelector("#summaryResult .result-body").textContent=r.result||r.error||"Unable to summarize";};
+document.getElementById("copySummary").onclick=()=>copyText(document.querySelector("#summaryResult .result-body").textContent);
+</script>{% endblock %}
